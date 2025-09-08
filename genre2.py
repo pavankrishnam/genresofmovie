@@ -4,7 +4,7 @@ from sklearn.tree import DecisionTreeClassifier
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics import accuracy_score
 
-# 1. Sample dataset: each sample is a set of keywords describing a movie
+# 1. Sample dataset: keywords describing a movie
 data = {
     'keywords': [
         'explosion fight hero',
@@ -14,7 +14,7 @@ data = {
         'battle war mission',
         'comedy prank laugh',
         'rescue soldier danger',
-        'humor sarcasm laughter',
+        'humor sarcasm banana',
         'standup joke comedian',
         'spy action thriller'
     ],
@@ -24,43 +24,48 @@ data = {
     ]
 }
 
+# 2. Load data into a DataFrame
 df = pd.DataFrame(data)
 
-# 2. Extract features and target
-X = df['keywords']          # Text features
-y = df['genre']             # Target labels
+# 3. Features (X) and target (y)
+X = df['keywords']
+y = df['genre']
 
-# 3. Convert text into numerical features using TF-IDF
+# 4. Convert text to TF-IDF features
 vectorizer = TfidfVectorizer()
-X_tfidf = vectorizer.fit_transform(X)  # Result is a sparse matrix
+X_tfidf = vectorizer.fit_transform(X)
 
-# 4. Split into train and test sets
+# 5. Split into training and testing
 X_train, X_test, y_train, y_test, text_train, text_test = train_test_split(
     X_tfidf, y, X, test_size=0.3, random_state=42
 )
 
-# 5. Train the model
+# 6. Train the classifier
 model = DecisionTreeClassifier(random_state=42)
 model.fit(X_train, y_train)
 
-# 6. Predict and evaluate
+# 7. Evaluate on the test set
 y_pred = model.predict(X_test)
 accuracy = accuracy_score(y_test, y_pred)
 print(f"\nModel Accuracy: {accuracy:.2f}\n")
 
-# 7. Show each prediction result: text, true label, predicted label, correct/incorrect
+# 8. Print results with true/false indicator
 print("Test Results:\n" + "-" * 40)
-for text, true_label, predicted_label in zip(text_test, y_test, y_pred):
-    result = "✅ Correct" if true_label == predicted_label else "❌ Wrong"
-    print(f"Input: '{text}'")
-    print(f"  True Genre:      {true_label}")
-    print(f"  Predicted Genre: {predicted_label}")
+for original_text, true_genre, predicted_genre in zip(text_test, y_test, y_pred):
+    result = "✅ Correct" if true_genre == predicted_genre else "❌ Wrong"
+    print(f"Input Keywords:    '{original_text}'")
+    print(f"  True Genre:      {true_genre}")
+    print(f"  Predicted Genre: {predicted_genre}")
     print(f"  Result:          {result}\n")
 
-# 8. Get input from user and predict
+# 9. User input as a set of keywords
 try:
-    user_input = input("Enter some keywords describing a movie (e.g., 'explosion chase'): ").lower()
+    user_input = input("Enter a set of words describing a movie (e.g., 'fight mission hero'): ").lower().strip()
+    
+    # Vectorize user input using the same vectorizer
     user_vector = vectorizer.transform([user_input])
+    
+    # Predict genre
     prediction = model.predict(user_vector)
     print(f"\nPredicted genre for your input: {prediction[0]}")
 except Exception as e:
